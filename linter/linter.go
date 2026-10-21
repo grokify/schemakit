@@ -181,9 +181,24 @@ func (l *Linter) lintSchema(schema *Schema, path string, result *Result, unionDe
 	}
 }
 
-// lintProperties checks the casing of property names.
+// documentKeywords are JSON Schema keywords that a document may carry as
+// properties of its own: "$schema" points editors at the document's
+// schema, "$id" names it, and "$comment" annotates it. They are named by the
+// JSON Schema specification, not by the schema's author, so no case
+// convention applies to them.
+var documentKeywords = map[string]bool{
+	"$schema":  true,
+	"$id":      true,
+	"$comment": true,
+}
+
+// lintProperties checks the casing of property names. JSON Schema's own
+// document keywords are exempt.
 func (l *Linter) lintProperties(schema *Schema, path string, result *Result) {
 	for propName := range schema.Properties {
+		if documentKeywords[propName] {
+			continue
+		}
 		isValid := false
 		switch l.config.PropertyCase {
 		case CaseCamel:

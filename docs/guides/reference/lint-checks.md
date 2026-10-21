@@ -128,6 +128,12 @@ full rationale.
 
 ## Property Case Conventions
 
+JSON Schema's document keywords, `$schema`, `$id` and `$comment`, are exempt
+from every convention. A document may carry them as properties of its own,
+such as `"$schema"` pointing an editor at the document's schema, and their
+names come from the JSON Schema specification, not from the schema's
+author. Any other property starting with `$` is still checked.
+
 | Convention | Pattern | Example |
 |------------|---------|---------|
 | `none` | No validation | Any case allowed |

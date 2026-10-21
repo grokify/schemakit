@@ -1,6 +1,7 @@
 package linter
 
 import (
+	"strings"
 	"testing"
 )
 
@@ -646,6 +647,42 @@ func TestNavigableProfileWithIDField(t *testing.T) {
 	for _, issue := range result.Issues {
 		if issue.Code == CodeMissingID {
 			t.Errorf("Did not expect missing-id-field warning when event_id is present")
+		}
+	}
+}
+
+func TestPropertyCaseExemptsDocumentKeywords(t *testing.T) {
+	schema := `{
+		"type": "object",
+		"properties": {
+			"$schema": { "type": "string" },
+			"$id": { "type": "string" },
+			"$comment": { "type": "string" },
+			"formatVersion": { "type": "string" },
+			"$other": { "type": "string" },
+			"bad_name": { "type": "string" }
+		}
+	}`
+	for _, pc := range []PropertyCase{CaseCamel, CaseSnake, CaseKebab, CasePascal} {
+		config := DefaultConfig()
+		config.PropertyCase = pc
+		result, err := New(config).Lint([]byte(schema))
+		if err != nil {
+			t.Fatalf("%s: failed to lint: %v", pc, err)
+		}
+		flagged := map[string]bool{}
+		for _, issue := range result.Issues {
+			if issue.Code == CodeInvalidPropertyCase {
+				flagged[issue.Path[strings.LastIndex(issue.Path, "/")+1:]] = true
+			}
+		}
+		for _, kw := range []string{"$schema", "$id", "$comment"} {
+			if flagged[kw] {
+				t.Errorf("%s: %s was flagged; JSON Schema's document keywords are exempt", pc, kw)
+			}
+		}
+		if !flagged["$other"] {
+			t.Errorf("%s: $other was not flagged; only JSON Schema's document keywords are exempt", pc)
 		}
 	}
 }
