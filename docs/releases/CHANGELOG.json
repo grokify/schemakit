@@ -8,6 +8,9 @@
   "unreleased": {
     "infrastructure": [
       {"description": "Release workflow calls the shared Go Release workflow in `grokify/.github`, which sets a consistent release body and fails a release that has no assets; adds a manually triggered Release Dry Run workflow", "commit": "0f239ee"}
+    ],
+    "fixed": [
+      {"description": "`--property-case` no longer reports JSON Schema's document keywords `$schema`, `$id` and `$comment`, which a document may carry as properties of its own", "commit": "009dcc1"}
     ]
   },
   "releases": [
