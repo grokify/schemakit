@@ -6,6 +6,9 @@
   "commitConvention": "conventional",
   "maintainers": ["grokify"],
   "unreleased": {
+    "changed": [
+      {"description": "`CHANGELOG.json` and `CHANGELOG.md` are in the repository root again, where schangelog discovery and the portfolio resolver take a project's changelog to be and where GitHub, Dependabot and Renovate read it; the docs site shows it on its Changelog page through an include", "commit": "ef40e70"}
+    ],
     "infrastructure": [
       {"description": "Release workflow calls the shared Go Release workflow in `grokify/.github`, which sets a consistent release body and fails a release that has no assets; adds a manually triggered Release Dry Run workflow", "commit": "0f239ee"}
     ],
