@@ -19,21 +19,24 @@ generates Markdown documentation from Go types.
 |------|---------|-------------|
 | `docs/index.md` | Site home and overview | Scope or entry points change |
 | `docs/guides/` | User documentation: installation, command reference, reference pages, how-to guides | User-visible behavior changes (same change) |
-| `docs/releases/` | Release notes (`vX.Y.Z.md`) and the changelog (`CHANGELOG.json`, `CHANGELOG.md`) | Each release |
+| `docs/releases/` | Release notes (`vX.Y.Z.md`) | Each release |
+| `CHANGELOG.json`, `CHANGELOG.md` | The changelog, in the repository root | Each change worth recording, and each release |
+| `docs/changelog.md` | Docs-site page that includes the root `CHANGELOG.md` | Never: it is a one-line include |
 
-- The changelog lives in `docs/releases/`, not the repository root, so MkDocs
-  publishes it with the release notes. `CHANGELOG.json` is the source;
-  regenerate the Markdown with
-  `schangelog generate docs/releases/CHANGELOG.json -o docs/releases/CHANGELOG.md`.
+- The changelog lives in the repository root: schangelog's discovery and
+  portfolio tools take the directory holding `CHANGELOG.json` as the project,
+  and GitHub, Dependabot and Renovate read `CHANGELOG.md` there. The docs site
+  shows it through `docs/changelog.md`, which includes it with
+  `pymdownx.snippets`. `CHANGELOG.json` is the source; regenerate the Markdown
+  with `schangelog generate CHANGELOG.json -o CHANGELOG.md`.
 - Every page must be listed in the `mkdocs.yml` nav. Check with
   `mkdocs build --strict`.
 
 ## Release Maintenance
 
 1. Review commits since the previous tag: `schangelog parse-commits --since <tag>`.
-2. Move `unreleased` entries (or add the new release) in
-   `docs/releases/CHANGELOG.json`, validate with `schangelog validate`, and
-   regenerate `docs/releases/CHANGELOG.md`.
+2. Move `unreleased` entries (or add the new release) in `CHANGELOG.json`,
+   validate with `schangelog validate`, and regenerate `CHANGELOG.md`.
 3. Add `docs/releases/vX.Y.Z.md` and list it in the `mkdocs.yml` nav.
 4. Run `go test ./...`, `golangci-lint run`, and `mkdocs build --strict`.
 5. Check the release build before tagging, either locally with
